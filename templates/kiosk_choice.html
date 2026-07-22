@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>American Corner Sousse — Check In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #0B2545;
+    --navy-deep: #071A33;
+    --sand: #C9A227;
+    --sand-soft: #E4C766;
+    --paper: #FAF7F0;
+    --slate: #7E8CA0;
+    --red: #9B3B34;
+  }
+  *{ box-sizing: border-box; }
+  html, body{ height: 100%; margin: 0; }
+  body{
+    font-family: 'Inter', system-ui, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(201,162,39,0.10), transparent 60%),
+      linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color: var(--paper);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .seal{
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 1.5px solid var(--sand);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .seal svg{ width: 26px; height: 26px; }
+
+  header{ text-align: center; margin-bottom: 44px; }
+  .eyebrow{
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--sand-soft); margin-bottom: 10px; font-weight: 500;
+  }
+  h1{
+    font-family: 'Lora', serif; font-weight: 600;
+    font-size: clamp(28px, 4vw, 40px);
+    margin: 0 0 10px;
+    letter-spacing: 0.01em;
+  }
+  .rule{
+    width: 64px; height: 1px; margin: 16px auto 16px;
+    background: linear-gradient(90deg, transparent, var(--sand), transparent);
+  }
+  .subtitle{ color: var(--slate); font-size: 15px; font-weight: 400; }
+
+  .options{
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    width: 100%; max-width: 620px;
+  }
+  @media (max-width: 560px){ .options{ grid-template-columns: 1fr; } }
+
+  a.option{
+    text-decoration: none; color: var(--paper);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 4px;
+    padding: 40px 24px 32px;
+    text-align: center;
+    position: relative;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+  a.option:hover, a.option:focus-visible{
+    border-color: var(--sand);
+    background: rgba(201,162,39,0.06);
+    transform: translateY(-2px);
+    outline: none;
+  }
+  a.option::before{
+    content: '';
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--sand); opacity: 0.6;
+  }
+
+  .icon-wrap{
+    width: 52px; height: 52px; margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(201,162,39,0.4); border-radius: 50%;
+  }
+  .icon-wrap svg{ width: 24px; height: 24px; stroke: var(--sand-soft); }
+
+  .option-title{
+    font-family: 'Lora', serif; font-size: 17px; font-weight: 600;
+    margin-bottom: 6px; letter-spacing: 0.01em;
+  }
+  .option-desc{ font-size: 12.5px; color: var(--slate); line-height: 1.5; }
+
+  footer{
+    margin-top: 44px; text-align: center;
+    font-size: 11px; color: var(--slate); letter-spacing: 0.05em;
+  }
+  footer .divider{ color: var(--sand); margin: 0 8px; }
+</style>
+</head>
+<body>
+
+  <div class="seal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.3">
+      <polygon points="12,2.5 14.7,9 21.5,9 16,13.2 18,20 12,16 6,20 8,13.2 2.5,9 9.3,9" />
+    </svg>
+  </div>
+
+  <header>
+    <div class="eyebrow">American Spaces &middot; U.S. Embassy Tunis</div>
+    <h1>American Corner Sousse</h1>
+    <div class="rule"></div>
+    <div class="subtitle">Select a check-in method to continue</div>
+  </header>
+
+  <div class="options">
+    <a class="option" href="/face">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+          <path d="M20 8V6a2 2 0 0 0-2-2h-2"/>
+          <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+          <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+          <circle cx="12" cy="11" r="3"/>
+          <path d="M8 17c1-1.8 2.5-2.5 4-2.5s3 0.7 4 2.5"/>
+        </svg>
+      </div>
+      <div class="option-title">Face Recognition</div>
+      <div class="option-desc">Instant check-in using your enrolled photo</div>
+    </a>
+
+    <a class="option" href="/id">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3">
+          <rect x="3" y="5" width="18" height="14" rx="1.5"/>
+          <circle cx="8.5" cy="11" r="2"/>
+          <path d="M5.5 16c0.6-1.6 1.8-2.3 3-2.3s2.4 0.7 3 2.3"/>
+          <path d="M14.5 9.5h4"/>
+          <path d="M14.5 13h4"/>
+        </svg>
+      </div>
+      <div class="option-title">Check in with ID</div>
+      <div class="option-desc">Enter your registered visitor ID number</div>
+    </a>
+  </div>
+
+  <footer>DOOR CHECK-IN SYSTEM <span class="divider">&middot;</span> SOUSSE, TUNISIA</footer>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AC Sousse - ID Check-In</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #6b5b95; height: 100vh; margin: 0;
+         display: flex; align-items: center; justify-content: center; }
+  .panel { background: white; border-radius: 20px; padding: 44px 40px; text-align: center;
+           box-shadow: 0 10px 40px rgba(0,0,0,0.25); width: 340px; }
+  h1 { font-size: 22px; margin-bottom: 24px; color: #1d1d1f; }
+  input { width: 100%; box-sizing: border-box; padding: 14px; font-size: 18px; text-align: center;
+          border: 2px solid #ddd; border-radius: 10px; margin-bottom: 16px; letter-spacing: 2px; }
+  button { width: 100%; background: #6b5b95; color: white; border: none; padding: 14px; border-radius: 10px;
+           font-size: 16px; cursor: pointer; }
+  button:hover { background: #5a4b80; }
+  #result { margin-top: 18px; font-weight: 600; font-size: 16px; min-height: 24px; }
+  .accepted { color: #1a5c2e; }
+  .denied { color: #8a1f1f; }
+  a.back { display: inline-block; color: #888; margin-top: 18px; text-decoration: none; font-size: 14px; }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Enter your ID number</h1>
+    <input id="id-input" type="text" placeholder="e.g. 0001" autofocus>
+    <button onclick="checkIn()">Check In</button>
+    <div id="result"></div>
+    <a class="back" href="/">&larr; Back</a>
+  </div>
+
+  <script>
+    const input = document.getElementById('id-input');
+    const result = document.getElementById('result');
+
+    function beep(freqs) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      let t = ctx.currentTime;
+      freqs.forEach(f => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = f;
+        osc.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.15, t);
+        osc.start(t); osc.stop(t + 0.15);
+        t += 0.16;
+      });
+    }
+
+    async function checkIn() {
+      const idNumber = input.value.trim();
+      if (!idNumber) return;
+      result.textContent = "Checking...";
+      result.className = "";
+
+      try {
+        const resp = await fetch('/api/id_checkin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id_number: idNumber })
+        });
+        const data = await resp.json();
+
+        if (data.status === 'accepted') {
+          result.textContent = `Welcome, ${data.name}!`;
+          result.className = "accepted";
+          beep([880, 1175]);
+        } else {
+          result.textContent = "ID not recognized.";
+          result.className = "denied";
+          beep([220, 220]);
+        }
+      } catch (e) {
+        result.textContent = "Error contacting server.";
+        result.className = "denied";
+      }
+      input.value = "";
+      input.focus();
+    }
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') checkIn(); });
+  </script>
+</body>
+</html>

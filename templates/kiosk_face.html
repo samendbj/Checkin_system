@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AC Sousse - Face Check-In</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #111; height: 100vh; margin: 0;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
+  video, canvas { border-radius: 16px; }
+  #video-wrap { position: relative; border: 8px solid #444; border-radius: 20px; overflow: hidden; transition: border-color 0.2s; }
+  #banner { position: absolute; top: 0; left: 0; right: 0; padding: 16px; text-align: center;
+            font-size: 20px; font-weight: 700; background: rgba(0,0,0,0.6); opacity: 0; transition: opacity 0.2s; }
+  a.back { color: #aaa; margin-top: 20px; text-decoration: none; font-size: 14px; }
+  #status { margin-top: 14px; color: #aaa; font-size: 14px; }
+</style>
+</head>
+<body>
+  <div id="video-wrap">
+    <video id="video" width="480" height="360" autoplay muted playsinline></video>
+    <div id="banner"></div>
+  </div>
+  <p id="status">Look at the camera...</p>
+  <a class="back" href="/">&larr; Back</a>
+
+  <canvas id="canvas" width="480" height="360" style="display:none;"></canvas>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const banner = document.getElementById('banner');
+    const wrap = document.getElementById('video-wrap');
+    const statusEl = document.getElementById('status');
+    let busy = false;
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => { statusEl.textContent = "Could not access camera: " + err.message; });
+
+    function beep(freqs) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      let t = ctx.currentTime;
+      freqs.forEach(f => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = f;
+        osc.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.15, t);
+        osc.start(t); osc.stop(t + 0.15);
+        t += 0.16;
+      });
+    }
+
+    function showBanner(text, color) {
+      banner.textContent = text;
+      banner.style.background = color;
+      banner.style.opacity = 1;
+      wrap.style.borderColor = color;
+      setTimeout(() => { banner.style.opacity = 0; wrap.style.borderColor = '#444'; }, 4000);
+    }
+
+    async function captureAndCheck() {
+      if (busy) return;
+      busy = true;
+      statusEl.textContent = "Checking...";
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL('image/jpeg', 0.9);
+
+      try {
+        const resp = await fetch('/api/face_recognize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: imageData })
+        });
+        const data = await resp.json();
+
+        if (data.status === 'accepted') {
+          showBanner(`Welcome, ${data.name} (${Math.round(data.similarity * 100)}%)`, 'rgba(0,170,0,0.85)');
+          beep([880, 1175]);
+        } else if (data.reason === 'no_face') {
+          statusEl.textContent = "No face detected, try again...";
+        } else {
+          showBanner("ACCESS DENIED - Not recognized", 'rgba(200,0,0,0.85)');
+          beep([220, 220]);
+        }
+      } catch (e) {
+        statusEl.textContent = "Error contacting server.";
+      }
+      statusEl.textContent = "Look at the camera...";
+      busy = false;
+    }
+
+    setInterval(captureAndCheck, 3000);
+  </script>
+</body>
+</html>

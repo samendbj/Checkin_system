@@ -1,0 +1,6 @@
+allowed_people.json
+checkin_log.csv
+*.env
+__pycache__/
+*.pyc
+venv/

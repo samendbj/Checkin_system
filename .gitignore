@@ -1,6 +1,13 @@
-allowed_people.json
-checkin_log.csv
-*.env
-__pycache__/
-*.pyc
-venv/
+# Secrets - never commit these
+.env
+backend/.env
+
+# Dependencies / build output
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

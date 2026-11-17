@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>American Corner Sousse - Check-In Terminal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        acDarkBlue: '#15306B',
+                        acNavyLight: '#1f4287',
+                        acRed: '#D00000',
+                        acGrayText: '#64748B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #15306B;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #D00000;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-white overflow-x-hidden">
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8 mt-8 mb-6">
+
+        <section class="w-full max-w-4xl mx-auto flex flex-col items-center">
+
+            <!-- Logo Emblem Header -->
+            <div class="text-center mb-8 space-y-4">
+                <div class="relative w-28 h-28 mx-auto bg-white rounded-full flex items-center justify-center shadow-2xl border-4 border-white/20">
+                    <svg viewBox="0 0 100 100" class="w-20 h-20">
+                        <clipPath id="shield-clip">
+                            <path d="M 50 10 C 75 10, 85 20, 85 50 C 85 75, 50 90, 50 90 C 50 90, 15 75, 15 50 C 15 20, 25 10, 50 10 Z" />
+                        </clipPath>
+                        <g clip-path="url(#shield-clip)">
+                            <rect x="0" y="0" width="100" height="100" fill="#D00000" />
+                            <rect x="18" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="36" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="54" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="72" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="90" y="0" width="10" height="100" fill="#ffffff" />
+                            <path d="M 0 0 L 100 0 L 100 45 L 0 45 Z" fill="#15306B" />
+                            <circle cx="25" cy="15" r="2.2" fill="#ffffff" />
+                            <circle cx="37" cy="25" r="2.2" fill="#ffffff" />
+                            <circle cx="50" cy="15" r="2.2" fill="#ffffff" />
+                            <circle cx="63" cy="25" r="2.2" fill="#ffffff" />
+                            <circle cx="75" cy="15" r="2.2" fill="#ffffff" />
+                            <circle cx="20" cy="28" r="2.2" fill="#ffffff" />
+                            <circle cx="50" cy="30" r="2.2" fill="#ffffff" />
+                            <circle cx="80" cy="28" r="2.2" fill="#ffffff" />
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="flex items-center justify-center gap-3">
+                    <span class="w-8 h-[2px] bg-acRed"></span>
+                    <span class="text-xs font-extrabold tracking-widest text-white uppercase opacity-90">AMERICAN CORNER SOUSSE</span>
+                    <span class="w-8 h-[2px] bg-acRed"></span>
+                </div>
+            </div>
+
+            <!-- STEP 1: CHOOSE SESSION FIRST -->
+            <div id="view-session-select" class="view-step w-full space-y-8 text-center">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                    Which session are you checking in for?
+                </h2>
+
+                <div id="session-select-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full max-w-4xl mx-auto pt-2">
+                    <!-- Dynamic -->
+                </div>
+                <p id="no-sessions-msg" class="hidden text-sm text-blue-200">No sessions are scheduled right now. Please check with the front desk.</p>
+            </div>
+
+            <!-- STEP 2: CHOOSE CHECK-IN METHOD (only shown when face check-in is enabled) -->
+            <div id="view-method-select" class="view-step hidden w-full max-w-2xl bg-white p-8 rounded-[2rem] text-acDarkBlue shadow-2xl space-y-6">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold text-acGrayText tracking-wider uppercase">Selected Session</span>
+                        <h3 id="method-session-name" class="text-lg font-black text-acDarkBlue leading-tight">---</h3>
+                    </div>
+                    <button onclick="backToSessions()" class="text-xs text-acRed font-bold hover:underline shrink-0 ml-2">Change</button>
+                </div>
+
+                <h3 class="text-xl font-extrabold text-center">How would you like to check in?</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="chooseMethod('id')" class="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-acDarkBlue bg-white hover:bg-acDarkBlue hover:text-white text-acDarkBlue transition font-extrabold">
+                        <span class="text-4xl">🔢</span>
+                        <span>Check in with ID</span>
+                        <span class="text-[11px] font-medium opacity-70">Type your Visitor ID / phone</span>
+                    </button>
+                    <button onclick="chooseMethod('face')" class="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-acDarkBlue bg-white hover:bg-acDarkBlue hover:text-white text-acDarkBlue transition font-extrabold">
+                        <span class="text-4xl">📷</span>
+                        <span>Check in with face</span>
+                        <span class="text-[11px] font-medium opacity-70">Take a quick photo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2a: ID LOGIN -->
+            <div id="view-id-login"class="view-step hidden w-full max-w-md bg-white p-8 rounded-[2rem] text-acDarkBlue shadow-2xl space-y-6">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold text-acGrayText tracking-wider uppercase">Selected Session</span>
+                        <h3 id="selected-session-name" class="text-lg font-black text-acDarkBlue leading-tight">---</h3>
+                    </div>
+                    <button onclick="backToSessions()" class="text-xs text-acRed font-bold hover:underline shrink-0 ml-2">Change</button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="phone-input" class="block text-xs font-bold text-acGrayText uppercase mb-2">Visitor ID (8-digit / Phone)</label>
+                        <input type="tel" id="phone-input" placeholder="e.g. 55123456"
+                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-acDarkBlue text-lg font-mono tracking-widest transition">
+                    </div>
+                    <button id="checkin-submit-btn" onclick="verifyAndCheckIn()" class="w-full bg-acDarkBlue hover:bg-acNavyLight text-white font-bold py-3.5 rounded-xl transition shadow-md disabled:opacity-60">
+                        Check In
+                    </button>
+                    <button onclick="showMethodSelect()" class="switch-method-btn hidden w-full text-xs text-acGrayText font-bold hover:underline">
+                        Choose a different check-in method
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2b: FACE CHECK-IN -->
+            <div id="view-face-login" class="view-step hidden w-full max-w-md bg-white p-8 rounded-[2rem] text-acDarkBlue shadow-2xl space-y-6">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold text-acGrayText tracking-wider uppercase">Selected Session</span>
+                        <h3 id="face-session-name" class="text-lg font-black text-acDarkBlue leading-tight">---</h3>
+                    </div>
+                    <button onclick="backToSessions()" class="text-xs text-acRed font-bold hover:underline shrink-0 ml-2">Change</button>
+                </div>
+
+                <div class="space-y-4 text-center">
+                    <p id="face-instructions" class="text-sm text-acGrayText font-medium">
+                        Tap the button, take a clear photo of your face looking at the camera, and you'll be checked in automatically.
+                    </p>
+
+                    <img id="face-preview" alt="Your photo" class="hidden mx-auto w-48 h-48 object-cover rounded-2xl border-4 border-acDarkBlue/20 shadow-md">
+
+                    <input type="file" id="face-file-input" accept="image/*" capture="user" class="hidden">
+
+                    <button id="face-capture-btn" onclick="openFaceCamera()" class="w-full bg-acDarkBlue hover:bg-acNavyLight text-white font-bold py-3.5 rounded-xl transition shadow-md disabled:opacity-60">
+                        📷 Take Photo
+                    </button>
+                    <button onclick="showMethodSelect()" class="switch-method-btn hidden w-full text-xs text-acGrayText font-bold hover:underline">
+                        Choose a different check-in method
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: SUCCESS & STATS -->
+            <div id="view-success" class="view-step hidden w-full max-w-xl bg-white p-8 rounded-[2rem] text-acDarkBlue shadow-2xl space-y-6">
+                <div class="bg-green-50 border border-green-200 p-6 rounded-2xl text-center space-y-2">
+                    <span class="text-4xl">🔓</span>
+                    <h3 class="text-xl font-bold text-green-800">Check-In Successful!</h3>
+                    <p id="success-message" class="text-xs text-green-600 font-medium">Have an inspiring session!</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
+                        <span class="text-[10px] text-acGrayText uppercase font-bold tracking-wider">Total Check-ins</span>
+                        <p id="p-total-visits" class="text-3xl font-black text-acDarkBlue mt-1">0</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 text-center">
+                        <span class="text-[10px] text-acGrayText uppercase font-bold tracking-wider">Last Visited</span>
+                        <p id="p-last-visited-date" class="text-sm font-bold text-acDarkBlue mt-2 truncate">N/A</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-100 p-5 rounded-2xl">
+                    <h4 class="text-xs font-extrabold text-acDarkBlue flex items-center gap-2 uppercase tracking-wide">
+                        <span>🌟</span> Suggested For You
+                    </h4>
+                    <p class="text-[11px] text-acNavyLight mt-1 mb-3">Programs you might find engaging based on your interests:</p>
+                    <div id="p-recommendations" class="space-y-2">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+
+                <button onclick="resetAll()" class="w-full bg-acDarkBlue hover:bg-acNavyLight text-white font-extrabold py-3 rounded-xl transition">
+                    Done / Exit
+                </button>
+            </div>
+
+            <!-- Error/Status Box -->
+            <div id="status-box" class="hidden w-full max-w-md mt-6 p-4 rounded-xl text-center font-bold text-sm"></div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full py-6 text-center border-t border-white/10 mt-auto">
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-white/60">
+            DOOR CHECK-IN SYSTEM &nbsp;•&nbsp; SOUSSE, TUNISIA
+        </p>
+    </footer>
+
+    <!-- LOGIC APPLICATION CODE -->
+    <script>
+        // --- 0. API CONFIG ---
+        // Auto-detects the backend from the address this page was opened on
+        // (backend runs on port 3001 of the same machine), so no IP editing is needed.
+        const API_BASE = `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:3001/api`;
+
+        let activities = [];
+        let selectedActivity = null;
+        let activeParticipant = null;
+        let faceEnabled = false;
+        let faceBusy = false;
+
+        // --- View helpers ---
+        const ALL_VIEWS = ['view-session-select', 'view-method-select', 'view-id-login', 'view-face-login', 'view-success'];
+        function showView(id) {
+            ALL_VIEWS.forEach(v => document.getElementById(v).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById('status-box').classList.add('hidden');
+        }
+
+        // Face check-in is only offered when the backend has CompreFace configured
+        async function loadFaceStatus() {
+            try {
+                const s = await apiFetch('/face/status');
+                faceEnabled = Boolean(s.enabled);
+            } catch (err) {
+                faceEnabled = false;
+            }
+            document.querySelectorAll('.switch-method-btn').forEach(b => {
+                b.classList.toggle('hidden', !faceEnabled);
+            });
+        }
+
+        async function apiFetch(path, options = {}) {
+            const res = await fetch(`${API_BASE}${path}`, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const message = data.message || 'Something went wrong. Please try again.';
+                throw new Error(Array.isArray(message) ? message.join(', ') : message);
+            }
+            return data;
+        }
+
+        async function loadActivities() {
+            try {
+                activities = await apiFetch('/activities');
+            } catch (err) {
+                activities = [];
+                showStatus(`Unable to reach the server: ${err.message}`, 'error');
+            }
+        }
+
+        // --- 1. SESSION SELECTION (STEP 1) ---
+        function renderSessionSelector() {
+            const container = document.getElementById('session-select-grid');
+            const emptyMsg = document.getElementById('no-sessions-msg');
+            container.innerHTML = '';
+
+            if (activities.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            activities.forEach(act => {
+                const button = document.createElement('button');
+                button.onclick = () => selectSession(act);
+                button.className = "relative flex flex-col items-start text-left p-6 bg-white text-acDarkBlue rounded-[1.75rem] shadow-2xl transition-all duration-300 hover:scale-[1.02] border-t-[6px] border-acRed group";
+                button.innerHTML = `
+                    <span class="text-[9px] bg-acDarkBlue text-white px-2 py-0.5 rounded font-extrabold uppercase tracking-widest">${act.room}</span>
+                    <h3 class="text-lg font-black text-acDarkBlue mt-3">${act.title}</h3>
+                    <p class="text-xs text-acGrayText mt-0.5">Facilitated by <strong>${act.host}</strong></p>
+                    <div class="mt-4 pt-3 border-t w-full flex items-center justify-between text-[11px] text-acGrayText font-bold">
+                        <span>🕒 ${act.time}</span>
+                        <span class="text-acRed group-hover:translate-x-1 transition-transform">Select ➡️</span>
+                    </div>
+                `;
+                container.appendChild(button);
+            });
+        }
+
+        function selectSession(act) {
+            selectedActivity = act;
+            ['selected-session-name', 'method-session-name', 'face-session-name'].forEach(id => {
+                document.getElementById(id).innerText = act.title;
+            });
+            document.getElementById('phone-input').value = '';
+
+            // With face check-in enabled the visitor picks a method (both are equal
+            // options); without it, go straight to the ID screen as before.
+            if (faceEnabled) {
+                showMethodSelect();
+            } else {
+                chooseMethod('id');
+            }
+        }
+
+        function showMethodSelect() {
+            showView('view-method-select');
+        }
+
+        function chooseMethod(method) {
+            if (method === 'face') {
+                resetFaceView();
+                showView('view-face-login');
+            } else {
+                showView('view-id-login');
+                document.getElementById('phone-input').value = '';
+                document.getElementById('phone-input').focus();
+            }
+        }
+
+        function backToSessions() {
+            selectedActivity = null;
+            document.getElementById('phone-input').value = '';
+            resetFaceView();
+            showView('view-session-select');
+        }
+
+        // --- 1b. FACE CHECK-IN ---
+        function resetFaceView() {
+            faceBusy = false;
+            const preview = document.getElementById('face-preview');
+            preview.classList.add('hidden');
+            preview.removeAttribute('src');
+            document.getElementById('face-file-input').value = '';
+            const btn = document.getElementById('face-capture-btn');
+            btn.disabled = false;
+            btn.innerText = '📷 Take Photo';
+        }
+
+        function openFaceCamera() {
+            if (faceBusy) return;
+            document.getElementById('face-file-input').click();
+        }
+
+        // Downscale the photo so uploads are small and fast (JPEG, max 800px)
+        function fileToResizedDataUrl(file, maxDim = 800, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Could not read the photo. Please try again.'));
+                };
+                img.src = url;
+            });
+        }
+
+        async function handleFacePhoto(file) {
+            if (!file || !selectedActivity || faceBusy) return;
+
+            faceBusy = true;
+            const btn = document.getElementById('face-capture-btn');
+            btn.disabled = true;
+            btn.innerText = 'Checking in...';
+
+            try {
+                const dataUrl = await fileToResizedDataUrl(file);
+                const preview = document.getElementById('face-preview');
+                preview.src = dataUrl;
+                preview.classList.remove('hidden');
+
+                const result = await apiFetch('/face/checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ image: dataUrl, activityId: selectedActivity.id }),
+                });
+                activeParticipant = { name: result.name };
+                loadSuccessDashboard(result);
+            } catch (err) {
+                showStatus(err.message, 'error');
+                // Let the visitor retake the photo (or pick the other method)
+                faceBusy = false;
+                btn.disabled = false;
+                btn.innerText = '📷 Try Again';
+                document.getElementById('face-file-input').value = '';
+            }
+        }
+
+        // --- 2. ID LOGIN + CHECK-IN (STEP 2) ---
+        async function verifyAndCheckIn() {
+            const input = document.getElementById('phone-input').value.trim();
+
+            if (!selectedActivity) {
+                showStatus("Error: No session selected", "error");
+                return;
+            }
+            if (!input) {
+                showStatus("Error: Missing Visitor ID", "error");
+                return;
+            }
+
+            const btn = document.getElementById('checkin-submit-btn');
+            btn.disabled = true;
+            btn.innerText = 'Checking in...';
+
+            try {
+                const result = await apiFetch('/checkins', {
+                    method: 'POST',
+                    body: JSON.stringify({ phone: input, activityId: selectedActivity.id }),
+                });
+                activeParticipant = { phone: input, name: result.name };
+                loadSuccessDashboard(result);
+            } catch (err) {
+                showStatus(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Check In';
+            }
+        }
+
+        function loadSuccessDashboard(result) {
+            showView('view-success');
+
+            document.getElementById('success-message').innerText = `Logged in for "${result.activityTitle}". Enjoy your class!`;
+            document.getElementById('p-total-visits').innerText = result.totalVisits;
+            document.getElementById('p-last-visited-date').innerText = result.lastVisitedDate
+                ? new Date(result.lastVisitedDate).toISOString().split('T')[0]
+                : "First check-in!";
+
+            const recBox = document.getElementById('p-recommendations');
+            recBox.innerHTML = '';
+            (result.recommendations || []).forEach(r => {
+                const recEl = document.createElement('div');
+                recEl.className = "bg-white p-2.5 rounded-xl border border-blue-100 text-xs text-acDarkBlue font-bold flex justify-between items-center shadow-sm";
+                recEl.innerHTML = `<span>🌟 ${r}</span> <span class="text-[9px] bg-blue-100 text-acDarkBlue px-2 py-0.5 rounded font-extrabold uppercase">Apply</span>`;
+                recBox.appendChild(recEl);
+            });
+        }
+
+        // --- 3. RESET / STATUS HELPERS ---
+        async function resetAll() {
+            selectedActivity = null;
+            activeParticipant = null;
+
+            resetFaceView();
+            showView('view-session-select');
+            document.getElementById('phone-input').value = '';
+
+            // Refresh in case admin updated sessions/participants meanwhile
+            await loadActivities();
+            await loadFaceStatus();
+            renderSessionSelector();
+        }
+
+        function showStatus(msg, type) {
+            const statusBox = document.getElementById('status-box');
+            statusBox.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-green-50', 'text-green-700', 'border-green-200');
+
+            if (type === 'error') {
+                statusBox.className = "p-4 rounded-2xl text-center font-bold text-xs border bg-red-50 text-acRed border-red-200 mt-6";
+            } else if (type === 'success') {
+                statusBox.className = "p-4 rounded-2xl text-center font-bold text-xs border bg-green-50 text-green-700 border-green-200 mt-6";
+            }
+            statusBox.innerText = msg;
+            statusBox.classList.remove('hidden');
+        }
+
+        // Allow pressing Enter in the ID field
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('phone-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') verifyAndCheckIn();
+            });
+            // Check in automatically once a photo has been taken
+            document.getElementById('face-file-input').addEventListener('change', (e) => {
+                handleFacePhoto(e.target.files && e.target.files[0]);
+            });
+        });
+
+        (async function init() {
+            await loadActivities();
+            await loadFaceStatus();
+            renderSessionSelector();
+        })();
+    </script>
+</body>
+</html>

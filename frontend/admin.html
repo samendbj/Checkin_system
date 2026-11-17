@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>American Corner Sousse - Admin Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        acDarkBlue: '#15306B',
+                        acNavyLight: '#1f4287',
+                        acRed: '#D00000',
+                        acGrayText: '#64748B',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js for statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #15306B;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #D00000;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-white overflow-x-hidden">
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="flex-grow flex items-start justify-center p-4 md:p-8 mt-8 mb-6">
+
+        <section class="w-full max-w-6xl mx-auto space-y-6">
+
+            <!-- Header / Emblem -->
+            <div class="text-center mb-4 space-y-4">
+                <div class="relative w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center shadow-2xl border-4 border-white/20">
+                    <svg viewBox="0 0 100 100" class="w-14 h-14">
+                        <clipPath id="shield-clip">
+                            <path d="M 50 10 C 75 10, 85 20, 85 50 C 85 75, 50 90, 50 90 C 50 90, 15 75, 15 50 C 15 20, 25 10, 50 10 Z" />
+                        </clipPath>
+                        <g clip-path="url(#shield-clip)">
+                            <rect x="0" y="0" width="100" height="100" fill="#D00000" />
+                            <rect x="18" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="36" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="54" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="72" y="0" width="10" height="100" fill="#ffffff" />
+                            <rect x="90" y="0" width="10" height="100" fill="#ffffff" />
+                            <path d="M 0 0 L 100 0 L 100 45 L 0 45 Z" fill="#15306B" />
+                            <circle cx="25" cy="15" r="2.2" fill="#ffffff" />
+                            <circle cx="37" cy="25" r="2.2" fill="#ffffff" />
+                            <circle cx="50" cy="15" r="2.2" fill="#ffffff" />
+                            <circle cx="63" cy="25" r="2.2" fill="#ffffff" />
+                            <circle cx="75" cy="15" r="2.2" fill="#ffffff" />
+                            <circle cx="20" cy="28" r="2.2" fill="#ffffff" />
+                            <circle cx="50" cy="30" r="2.2" fill="#ffffff" />
+                            <circle cx="80" cy="28" r="2.2" fill="#ffffff" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="flex items-center justify-center gap-3">
+                    <span class="w-8 h-[2px] bg-acRed"></span>
+                    <span class="text-xs font-extrabold tracking-widest text-white uppercase opacity-90">AMERICAN CORNER SOUSSE — ADMIN PORTAL</span>
+                    <span class="w-8 h-[2px] bg-acRed"></span>
+                </div>
+            </div>
+
+            <!-- ================= SECURITY / ADMIN PORTAL ================= -->
+
+            <!-- Passcode Gate -->
+            <div id="admin-auth" class="max-w-md mx-auto bg-white p-8 rounded-[2rem] text-acDarkBlue shadow-2xl text-center space-y-6">
+                <h2 class="text-2xl font-black">Staff Gatekeeper</h2>
+                <p class="text-xs text-acGrayText">Enter authorization passkey to access rosters, sessions and analytics.</p>
+                <div class="space-y-4">
+                    <input type="password" id="admin-passkey" placeholder="••••••••" onkeydown="if(event.key==='Enter') authenticateAdmin();" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-acDarkBlue text-center font-mono">
+                    <button onclick="authenticateAdmin()" class="w-full bg-acDarkBlue hover:bg-acNavyLight text-white font-bold py-3 rounded-xl transition">Unlock Dashboard</button>
+                    <p id="auth-error" class="text-xs text-acRed font-bold hidden">Invalid security passkey.</p>
+                </div>
+            </div>
+
+            <!-- Admin Workspace (Hidden by Default) -->
+            <div id="admin-dashboard" class="hidden space-y-6 text-acDarkBlue">
+
+                <div class="flex justify-between items-center bg-white p-5 rounded-2xl shadow-lg">
+                    <h2 class="text-xl font-black text-acDarkBlue">Administration Console</h2>
+                    <button onclick="lockAdmin()" class="bg-gray-100 hover:bg-red-50 text-acRed px-4 py-2 rounded-xl text-xs font-bold transition">Lock Session</button>
+                </div>
+
+                <!-- Session Management Grid -->
+                <div class="grid md:grid-cols-2 gap-6">
+
+                    <!-- Form: Add Session -->
+                    <div class="bg-white p-6 rounded-[2rem] shadow-lg space-y-4">
+                        <h3 class="text-md font-bold text-acDarkBlue border-b pb-2">🗓️ Create Session</h3>
+                        <form id="add-activity-form" onsubmit="addActivity(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Session Title</label>
+                                <input type="text" id="new-act-title" required class="w-full px-3 py-2 border rounded-xl text-sm focus:border-acDarkBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Facilitator / Host</label>
+                                <input type="text" id="new-act-host" required class="w-full px-3 py-2 border rounded-xl text-sm focus:border-acDarkBlue">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Time</label>
+                                    <input type="text" id="new-act-time" placeholder="2:00 PM - 3:30 PM" required class="w-full px-3 py-2 border rounded-xl text-sm focus:border-acDarkBlue">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Room</label>
+                                    <input type="text" id="new-act-room" required class="w-full px-3 py-2 border rounded-xl text-sm focus:border-acDarkBlue">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-acDarkBlue hover:bg-acNavyLight text-white font-bold py-2 rounded-xl text-sm transition">
+                                Add Session
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tool: Session List -->
+                    <div class="bg-white p-6 rounded-[2rem] shadow-lg flex flex-col h-full">
+                        <h3 class="text-md font-bold text-acDarkBlue border-b pb-2 flex justify-between items-center">
+                            <span>📚 Active Sessions</span>
+                            <span id="sessions-count" class="text-xs bg-acDarkBlue text-white px-2 py-0.5 rounded-full font-bold">0</span>
+                        </h3>
+                        <div class="overflow-y-auto flex-grow max-h-72 mt-3 space-y-2">
+                            <div id="sessions-list" class="space-y-2">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Database Tools Grid -->
+                <div class="grid md:grid-cols-3 gap-6">
+
+                    <!-- Form: Add Registrations -->
+                    <div class="bg-white p-6 rounded-[2rem] shadow-lg space-y-4">
+                        <h3 class="text-md font-bold text-acDarkBlue border-b pb-2">➕ Register Participant</h3>
+                        <form id="add-participant-form" onsubmit="addParticipant(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Full Name</label>
+                                <input type="text" id="new-name" required class="w-full px-3 py-2 border rounded-xl text-sm focus:border-acDarkBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Phone Number (ID)</label>
+                                <input type="tel" id="new-phone" required class="w-full px-3 py-2 border rounded-xl text-sm font-mono focus:border-acDarkBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-acGrayText uppercase mb-1">Select Program Roster</label>
+                                <select id="new-activity" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:border-acDarkBlue">
+                                    <!-- Dynamic -->
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-acRed hover:bg-red-700 text-white font-bold py-2 rounded-xl text-sm transition">
+                                Add to Class
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tool: User Registry Search -->
+                    <div class="bg-white p-6 rounded-[2rem] shadow-lg space-y-4 flex flex-col">
+                        <h3 class="text-md font-bold text-acDarkBlue border-b pb-2">🔍 Participant Search</h3>
+                        <div class="flex gap-2">
+                            <input type="tel" id="search-phone-input" placeholder="Enter ID/Phone..." class="w-full px-3 py-2 border rounded-xl text-xs font-mono focus:border-acDarkBlue">
+                            <button onclick="searchParticipantProfile()" class="bg-acDarkBlue hover:bg-acNavyLight text-white px-3 py-2 rounded-xl text-xs font-bold transition">Find</button>
+                        </div>
+
+                        <!-- Results Card -->
+                        <div id="search-results" class="hidden flex-grow space-y-3 pt-2">
+                            <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 text-xs">
+                                <h4 id="search-profile-name" class="font-extrabold text-acDarkBlue text-sm">---</h4>
+                                <p id="search-profile-phone" class="text-acGrayText font-mono mt-0.5">ID: ---</p>
+                                <p id="search-profile-count" class="text-acRed font-extrabold mt-1">Total Attendance: 0</p>
+                            </div>
+
+                            <div>
+                                <h5 class="text-[10px] font-bold text-acGrayText uppercase tracking-wider mb-1">Check-in Logs:</h5>
+                                <div id="search-profile-history" class="text-[11px] text-gray-600 max-h-24 overflow-y-auto space-y-1 bg-gray-50 p-2 rounded-lg border border-gray-100 font-mono">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-50 p-2.5 rounded-lg border border-blue-100 text-[11px]">
+                                <h5 class="font-bold text-acDarkBlue uppercase tracking-wide">Target Recommendations:</h5>
+                                <div id="search-profile-recs" class="mt-1 text-acNavyLight font-medium">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                        </div>
+                        <p id="search-notfound" class="text-xs text-acRed font-bold hidden">User does not exist.</p>
+                    </div>
+
+                    <!-- Tool: Roster Management -->
+                    <div class="bg-white p-6 rounded-[2rem] shadow-lg flex flex-col h-full">
+                        <h3 class="text-md font-bold text-acDarkBlue border-b pb-2 flex justify-between items-center">
+                            <span>📋 Class Enrollment</span>
+                            <span id="roster-count" class="text-xs bg-acDarkBlue text-white px-2 py-0.5 rounded-full font-bold">0</span>
+                        </h3>
+                        <div class="overflow-y-auto flex-grow max-h-64 mt-3">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-500 font-bold border-b">
+                                        <th class="p-2">Name</th>
+                                        <th class="p-2">Phone</th>
+                                        <th class="p-2">Face</th>
+                                        <th class="p-2 text-right">Remove</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roster-table-body" class="divide-y font-medium text-gray-700">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ANALYTICS PANEL -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-lg space-y-6">
+                    <div>
+                        <h3 class="text-lg font-black text-acDarkBlue">Space Traffic Metrics</h3>
+                        <p class="text-xs text-acGrayText">Analytics of rush hours and busy days at American Corner Sousse</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <h4 class="text-[10px] font-extrabold text-acGrayText tracking-wider text-center uppercase mb-3">Weekly Traffic</h4>
+                            <div class="h-44"><canvas id="chart-days"></canvas></div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <h4 class="text-[10px] font-extrabold text-acGrayText tracking-wider text-center uppercase mb-3">Peak Hours</h4>
+                            <div class="h-44"><canvas id="chart-hours"></canvas></div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <h4 class="text-[10px] font-extrabold text-acGrayText tracking-wider text-center uppercase mb-3">Workshop Distribution</h4>
+                            <div class="h-44"><canvas id="chart-popularity"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RAW SYSTEM LOGS -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-lg">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 mb-4 gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-acDarkBlue">Device Logs</h3>
+                            <p class="text-xs text-acGrayText">Chronological sequence of visitor logs</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="exportLogsCSV()" class="bg-acDarkBlue hover:bg-acNavyLight text-white px-3 py-2 rounded-xl text-xs font-bold transition">Export CSV</button>
+                            <button onclick="clearLogs()" class="bg-gray-100 hover:bg-red-50 text-acRed px-3 py-2 rounded-xl text-xs font-bold transition">Wipe Logs</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-80">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-gray-50 text-acDarkBlue font-bold border-b">
+                                    <th class="p-3">Visitor Name</th>
+                                    <th class="p-3">Phone (ID)</th>
+                                    <th class="p-3">Activity</th>
+                                    <th class="p-3">Method</th>
+                                    <th class="p-3">Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body" class="divide-y text-gray-700 font-medium">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full py-6 text-center border-t border-white/10 mt-auto">
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-white/60">
+            DOOR CHECK-IN SYSTEM — ADMIN &nbsp;•&nbsp; SOUSSE, TUNISIA
+        </p>
+    </footer>
+
+    <!-- Hidden file input used for face enrollment photos (camera or gallery) -->
+    <input type="file" id="face-enroll-input" accept="image/*" class="hidden">
+
+    <!-- LOGIC APPLICATION CODE -->
+    <script>
+        // --- 0. API CONFIG ---
+        // Auto-detects the backend from the address this page was opened on
+        // (backend runs on port 3001 of the same machine), so no IP editing is needed.
+        const API_BASE = `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:3001/api`;
+
+        let activities = [];
+        let participants = [];
+        let checkInLogs = [];
+        let chartsInstance = {};
+        let faceEnabled = false;          // backend has CompreFace configured
+        let faceEnrolled = new Set();     // phones/IDs with an enrolled face
+        let pendingEnrollPhone = null;
+
+        function getToken() {
+            return sessionStorage.getItem('amc_admin_token');
+        }
+
+        async function apiFetch(path, options = {}) {
+            const token = getToken();
+            const res = await fetch(`${API_BASE}${path}`, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                ...options,
+            });
+
+            if (res.status === 401) {
+                lockAdmin();
+                throw new Error('Session expired. Please log in again.');
+            }
+
+            const data = res.status === 204 ? null : await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const message = (data && data.message) || 'Something went wrong.';
+                throw new Error(Array.isArray(message) ? message.join(', ') : message);
+            }
+            return data;
+        }
+
+        // --- 1. STAFF DASHBOARD CONTROLS ---
+        async function authenticateAdmin() {
+            const passkey = document.getElementById('admin-passkey').value;
+            const authError = document.getElementById('auth-error');
+
+            try {
+                const { accessToken } = await apiFetch('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ passkey }),
+                });
+                sessionStorage.setItem('amc_admin_token', accessToken);
+                authError.classList.add('hidden');
+                document.getElementById('admin-auth').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                await renderAdminConsole();
+            } catch (err) {
+                authError.innerText = err.message || 'Invalid security passkey.';
+                authError.classList.remove('hidden');
+            }
+        }
+
+        function lockAdmin() {
+            sessionStorage.removeItem('amc_admin_token');
+            document.getElementById('admin-passkey').value = '';
+            document.getElementById('admin-auth').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+        }
+
+        async function renderAdminConsole() {
+            if (!getToken()) return;
+
+            try {
+                const [statsData] = await Promise.all([
+                    apiFetch('/checkins/stats'),
+                ]);
+                activities = await apiFetch('/activities');
+                participants = await apiFetch('/participants');
+                checkInLogs = await apiFetch('/checkins');
+                try {
+                    const status = await apiFetch('/face/status');
+                    faceEnabled = Boolean(status.enabled);
+                    faceEnrolled = new Set(await apiFetch('/face/enrolled'));
+                } catch (e) {
+                    faceEnabled = false;
+                    faceEnrolled = new Set();
+                }
+                renderSessionsPanels();
+                renderRosterPanel();
+                renderLogsPanel();
+                renderCharts(statsData);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderSessionsPanels() {
+            // Sessions dropdown for registration form
+            const selectAct = document.getElementById('new-activity');
+            selectAct.innerHTML = '';
+            activities.forEach(act => {
+                const opt = document.createElement('option');
+                opt.value = act.id;
+                opt.innerText = act.title;
+                selectAct.appendChild(opt);
+            });
+
+            // Sessions list panel
+            const sessionsList = document.getElementById('sessions-list');
+            sessionsList.innerHTML = '';
+            document.getElementById('sessions-count').innerText = activities.length;
+            activities.forEach(act => {
+                const card = document.createElement('div');
+                card.className = "bg-gray-50 border border-gray-100 rounded-xl p-3 flex justify-between items-start";
+                card.innerHTML = `
+                    <div>
+                        <h4 class="font-extrabold text-acDarkBlue text-sm">${act.title}</h4>
+                        <p class="text-[11px] text-acGrayText mt-0.5">🕒 ${act.time} &nbsp;|&nbsp; 🏫 ${act.room}</p>
+                        <p class="text-[11px] text-acGrayText">👤 ${act.host} &nbsp;|&nbsp; ${act.enrolledCount ?? 0} enrolled</p>
+                    </div>
+                    <button onclick="deleteActivity('${act.id}')" class="text-acRed hover:text-red-800 font-extrabold text-xs">X</button>
+                `;
+                sessionsList.appendChild(card);
+            });
+        }
+
+        function renderRosterPanel() {
+            const rosterBody = document.getElementById('roster-table-body');
+            rosterBody.innerHTML = '';
+            document.getElementById('roster-count').innerText = participants.length;
+
+            participants.forEach((p) => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50 border-b";
+
+                let faceCell;
+                if (!faceEnabled) {
+                    faceCell = '<span class="text-gray-300" title="Face recognition is not configured">—</span>';
+                } else if (faceEnrolled.has(p.phone)) {
+                    faceCell = `
+                        <span title="Face enrolled">✅</span>
+                        <button onclick="startFaceEnroll('${p.phone}')" title="Add another photo" class="text-acDarkBlue font-extrabold ml-1">+</button>
+                        <button onclick="removeFace('${p.phone}')" title="Delete face data" class="text-acRed font-extrabold ml-1">🗑</button>`;
+                } else {
+                    faceCell = `<button onclick="startFaceEnroll('${p.phone}')" class="bg-acDarkBlue text-white px-2 py-0.5 rounded-md text-[10px] font-bold">Enroll</button>`;
+                }
+
+                row.innerHTML = `
+                    <td class="p-2 font-bold">${p.name}</td>
+                    <td class="p-2 font-mono text-xs">${p.phone}</td>
+                    <td class="p-2 whitespace-nowrap">${faceCell}</td>
+                    <td class="p-2 text-right">
+                        <button onclick="deleteParticipant('${p.id}')" class="text-acRed hover:text-red-800 font-extrabold">X</button>
+                    </td>
+                `;
+                rosterBody.appendChild(row);
+            });
+        }
+
+        function renderLogsPanel() {
+            const logsBody = document.getElementById('logs-table-body');
+            logsBody.innerHTML = '';
+            checkInLogs.forEach(log => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50 border-b text-[11px]";
+                row.innerHTML = `
+                    <td class="p-3 font-bold text-acDarkBlue">${log.name}</td>
+                    <td class="p-3 font-mono text-acGrayText">${log.phone}</td>
+                    <td class="p-3"><span class="bg-blue-50 text-acDarkBlue px-2 py-0.5 rounded-md font-bold">${log.activityTitle}</span></td>
+                    <td class="p-3"><span class="bg-gray-100 text-acGrayText px-2 py-0.5 rounded-md font-bold uppercase text-[10px]">${log.method === 'face' ? 'Face' : 'ID'}</span></td>
+                    <td class="p-3 text-acGrayText font-mono">${new Date(log.createdAt).toISOString().replace('T', ' ').substring(0, 19)}</td>
+                `;
+                logsBody.appendChild(row);
+            });
+        }
+
+        // --- 2. SESSION MANAGEMENT ---
+        async function addActivity(event) {
+            event.preventDefault();
+            const title = document.getElementById('new-act-title').value.trim();
+            const host = document.getElementById('new-act-host').value.trim();
+            const time = document.getElementById('new-act-time').value.trim();
+            const room = document.getElementById('new-act-room').value.trim();
+
+            if (!title || !host || !time || !room) return;
+
+            try {
+                await apiFetch('/activities', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, host, time, room }),
+                });
+                document.getElementById('add-activity-form').reset();
+                await renderAdminConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function deleteActivity(id) {
+            if (!confirm("Delete this session? Enrolled participants will lose access to it.")) return;
+            try {
+                await apiFetch(`/activities/${id}`, { method: 'DELETE' });
+                await renderAdminConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // --- 3. PARTICIPANT MANAGEMENT ---
+        async function addParticipant(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-name').value.trim();
+            const phone = document.getElementById('new-phone').value.trim();
+            const activityId = document.getElementById('new-activity').value;
+
+            if (!name || !phone || !activityId) return;
+
+            try {
+                await apiFetch('/participants', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, phone, activityId }),
+                });
+                document.getElementById('new-name').value = '';
+                document.getElementById('new-phone').value = '';
+                await renderAdminConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function deleteParticipant(id) {
+            if (!confirm("Remove user from registration roster?")) return;
+            try {
+                await apiFetch(`/participants/${id}`, { method: 'DELETE' });
+                await renderAdminConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function searchParticipantProfile() {
+            const query = document.getElementById('search-phone-input').value.trim();
+            const resultsBox = document.getElementById('search-results');
+            const errorBox = document.getElementById('search-notfound');
+
+            if (!query) return;
+
+            try {
+                const profile = await apiFetch(`/participants/search?phone=${encodeURIComponent(query)}`);
+
+                errorBox.classList.add('hidden');
+                resultsBox.classList.remove('hidden');
+
+                document.getElementById('search-profile-name').innerText = profile.name;
+                document.getElementById('search-profile-phone').innerText = `ID/Phone: ${profile.phone}`;
+                document.getElementById('search-profile-count').innerText = `Total Attendance: ${profile.totalAttendance} sessions`;
+
+                const historyList = document.getElementById('search-profile-history');
+                historyList.innerHTML = '';
+                if (profile.logs.length === 0) {
+                    historyList.innerHTML = `<span class="text-gray-400">No logs found.</span>`;
+                } else {
+                    profile.logs.forEach(l => {
+                        const lItem = document.createElement('div');
+                        lItem.className = "flex justify-between border-b py-0.5";
+                        const dateStr = new Date(l.createdAt).toISOString().split('T')[0];
+                        lItem.innerHTML = `<span>📅 ${l.activityTitle}</span> <span class="text-gray-400">${dateStr}</span>`;
+                        historyList.appendChild(lItem);
+                    });
+                }
+
+                const recContainer = document.getElementById('search-profile-recs');
+                recContainer.innerHTML = '';
+                getRecommendations(profile.enrolledSessions).forEach(rec => {
+                    const recNode = document.createElement('div');
+                    recNode.innerText = `• ${rec}`;
+                    recContainer.appendChild(recNode);
+                });
+            } catch (err) {
+                resultsBox.classList.add('hidden');
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function getRecommendations(attendedActivities) {
+            const recommendationsMap = {
+                "Introduction to Python Programming": ["Web Design Bootcamp", "Data Science Introduction", "AI Exploration Seminar"],
+                "English Conversation Club": ["Youth Leadership & Public Speaking", "Advanced English Debate Circle", "Creative Writing Club"],
+                "Youth Leadership & Public Speaking": ["English Conversation Club", "Civic Action Workshops", "Model United Nations Club"],
+                "Web Design Bootcamp": ["Introduction to Python Programming", "UI/UX Figma Club", "Javascript Masterclass"]
+            };
+
+            let suggested = new Set();
+            attendedActivities.forEach(actName => {
+                if (recommendationsMap[actName]) {
+                    recommendationsMap[actName].forEach(rec => suggested.add(rec));
+                }
+            });
+
+            if (suggested.size === 0) {
+                suggested.add("English Conversation Club");
+                suggested.add("Introduction to Python Programming");
+            }
+            return Array.from(suggested).slice(0, 3);
+        }
+
+        // --- 3b. FACE ENROLLMENT ---
+        // Downscale the photo so uploads are small and fast (JPEG, max 800px)
+        function fileToResizedDataUrl(file, maxDim = 800, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Could not read the photo.'));
+                };
+                img.src = url;
+            });
+        }
+
+        function startFaceEnroll(phone) {
+            const p = participants.find(x => x.phone === phone);
+            const who = p ? p.name : phone;
+            // Explicit consent step - the backend also refuses enrollment without it
+            const consented = confirm(
+                `Face enrollment for ${who}\n\n` +
+                `Confirm that this person has agreed to have their face photo stored for check-in. ` +
+                `They can ask for it to be deleted at any time.`
+            );
+            if (!consented) return;
+
+            pendingEnrollPhone = phone;
+            const input = document.getElementById('face-enroll-input');
+            input.value = '';
+            input.click();
+        }
+
+        async function handleEnrollPhoto(file) {
+            if (!file || !pendingEnrollPhone) return;
+            const phone = pendingEnrollPhone;
+            pendingEnrollPhone = null;
+
+            try {
+                const image = await fileToResizedDataUrl(file);
+                await apiFetch('/face/enroll', {
+                    method: 'POST',
+                    body: JSON.stringify({ phone, image, consent: true }),
+                });
+                await renderAdminConsole();
+                alert('Face enrolled successfully.');
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function removeFace(phone) {
+            if (!confirm("Delete this person's stored face data? They will need to check in with their ID until re-enrolled.")) return;
+            try {
+                await apiFetch(`/face/${phone}`, { method: 'DELETE' });
+                await renderAdminConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('face-enroll-input').addEventListener('change', (e) => {
+                handleEnrollPhoto(e.target.files && e.target.files[0]);
+            });
+        });
+
+        // --- 4. LOGS MANAGEMENT ---
+        function exportLogsCSV() {
+            if (checkInLogs.length === 0) return;
+
+            let csv = "Participant,Phone Number,Activity,Method,Timestamp\n";
+            checkInLogs.forEach(l => {
+                const ts = new Date(l.createdAt).toISOString().replace('T', ' ').substring(0, 19);
+                csv += `"${l.name.replace(/"/g, '""')}",${l.phone},"${l.activityTitle.replace(/"/g, '""')}",${l.method === 'face' ? 'face' : 'id'},${ts}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", "amc_sousse_attendance.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function clearLogs() {
+            if (!confirm("Wipe registration history database?")) return;
+            try {
+                await apiFetch('/checkins', { method: 'DELETE' });
+                await renderAdminConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // --- 5. ANALYTICS RENDER ENGINE ---
+        function renderCharts(statsData) {
+            const dayCounts = statsData.dayCounts;
+            const hourCounts = statsData.hourCounts;
+            const activityCounts = statsData.activityCounts;
+
+            ['days', 'hours', 'popularity'].forEach(id => {
+                if (chartsInstance[id]) chartsInstance[id].destroy();
+            });
+
+            const ctxDays = document.getElementById('chart-days').getContext('2d');
+            chartsInstance['days'] = new Chart(ctxDays, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(dayCounts),
+                    datasets: [{
+                        data: Object.values(dayCounts),
+                        backgroundColor: '#D00000',
+                        borderColor: '#15306B',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const sortedHours = Object.keys(hourCounts).sort((a,b) => parseInt(a) - parseInt(b));
+            const hourData = sortedHours.map(h => hourCounts[h]);
+
+            const ctxHours = document.getElementById('chart-hours').getContext('2d');
+            chartsInstance['hours'] = new Chart(ctxHours, {
+                type: 'line',
+                data: {
+                    labels: sortedHours.length ? sortedHours : ['No Data'],
+                    datasets: [{
+                        data: hourData.length ? hourData : [0],
+                        borderColor: '#15306B',
+                        backgroundColor: 'rgba(21, 48, 107, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const ctxPop = document.getElementById('chart-popularity').getContext('2d');
+            chartsInstance['popularity'] = new Chart(ctxPop, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(activityCounts).length ? Object.keys(activityCounts) : ['No Data'],
+                    datasets: [{
+                        data: Object.values(activityCounts).length ? Object.values(activityCounts) : [0],
+                        backgroundColor: ['#15306B', '#D00000', '#1f4287', '#64748B', '#cbd5e1']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } }
+                }
+            });
+        }
+
+        // Restore an existing admin session on page refresh
+        (async function init() {
+            if (getToken()) {
+                document.getElementById('admin-auth').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                await renderAdminConsole();
+            }
+        })();
+    </script>
+</body>
+</html>

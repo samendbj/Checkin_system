@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: amc_checkin
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/amc_checkin?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-long-random-string}
+      ADMIN_PASSKEY: ${ADMIN_PASSKEY:-admin123}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      PORT: 3001
+      # Optional face check-in via CompreFace (runs separately, e.g. on a laptop).
+      # Leave COMPREFACE_URL / COMPREFACE_API_KEY empty to disable the feature.
+      COMPREFACE_URL: ${COMPREFACE_URL:-}
+      COMPREFACE_API_KEY: ${COMPREFACE_API_KEY:-}
+      FACE_MATCH_THRESHOLD: ${FACE_MATCH_THRESHOLD:-0.9}
+    extra_hosts:
+      # Lets the container reach CompreFace running on the Docker host
+      # (http://host.docker.internal:8000). Built in on Docker Desktop; this
+      # line makes it work on Linux too.
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3001:3001"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:

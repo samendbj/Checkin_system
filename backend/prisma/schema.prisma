@@ -1,0 +1,72 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A program / workshop / club session that visitors can check in to
+model Activity {
+  id        String   @id @default(cuid())
+  title     String
+  time      String
+  host      String
+  room      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants Participant[]
+  checkIns     CheckIn[]
+
+  @@map("activities")
+}
+
+// An enrollment: this phone/name is allowed to check in to this activity
+model Participant {
+  id         String   @id @default(cuid())
+  name       String
+  phone      String
+  activityId String
+  createdAt  DateTime @default(now())
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([phone, activityId])
+  @@index([phone])
+  @@map("participants")
+}
+
+// A logged check-in event. activityId is nullable and set to NULL if the
+// session is later deleted, so historical attendance records are preserved
+// (activityTitle keeps a readable snapshot of the session name at the time).
+model CheckIn {
+  id            String    @id @default(cuid())
+  name          String
+  phone         String
+  activityId    String?
+  activityTitle String
+  // How the visitor identified themselves: "id" (typed ID) or "face"
+  method        String    @default("id")
+  createdAt     DateTime  @default(now())
+
+  activity Activity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+
+  @@index([phone])
+  @@index([createdAt])
+  @@map("check_ins")
+}
+
+// Marks that a person (identified by phone/ID) has a face enrolled in
+// CompreFace. The face images themselves live only in CompreFace; the
+// CompreFace "subject" name is the phone/ID. Created only with explicit
+// consent from the admin enrolling them.
+model FaceEnrollment {
+  id         String   @id @default(cuid())
+  phone      String   @unique
+  enrolledAt DateTime @default(now())
+
+  @@map("face_enrollments")
+}
